@@ -170,5 +170,5 @@ Prof. Ching-Wei Wang
   
 cweiwang@mail.ntust.edu.tw; cwwang1979@gmail.com  
   
-National Taiwan University of Science and Technology
+
 
