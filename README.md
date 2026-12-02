@@ -157,6 +157,8 @@ After training, the output directory structure will be:
 
 ```
 
+## Acknowledgements
+Research supported by the NVIDIA Academic Grant Program using NVIDIA DRIVE AGX Thor Developer Kit.
 
 ## License
 This Python source code is released under a creative commons license, which allows for personal and research use only. For a commercial license please contact Prof Ching-Wei Wang. You can view a license summary here:  
