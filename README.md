@@ -20,7 +20,7 @@ https://github.com/cwwang1979/CDefficient
 
 #### Download
 
-Download the data, scripts, configuration file, and models from the [zip](https://drive.google.com/drive/folders/1qrTJaNxNXHD6w01SO676rCfqAvDCJR7P).
+Download the data, scripts, configuration file, and models from the [zip](https://drive.google.com/drive/folders/1RZd-cJa6yQfPlutP70p8vEumJ4yMMWQl?usp=drive_link).
 
 ## Steps
 
