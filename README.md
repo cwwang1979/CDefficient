@@ -1,174 +1,125 @@
-
 # CDefficient
 
 ## Associated Publications
+
 If you use this work or any part of this repository in your research, please cite the following paper:
+
 https://github.com/cwwang1979/CDefficient
+
 - (Under submission) Data-Efficient Deep Learning for Robust and Real-Time Traffic Sign Recognition on In-Vehicle Hardware
+
 ## Setup
 
-#### Requirerements
+#### Requirements
+
 - Ubuntu 18.04
-- GPU Memory => 16 GB
+- GPU memory >= 16 GB
 - GPU driver version >= 530.30.02
-- GPU CUDA >= 12.1
+- CUDA >= 12.1
 - Python (3.8.20), opencv-python (4.11.0.86), PyTorch (2.4.1), torchvision (0.19.1).
 
 #### Download
-Data, execution file, configuration file, and models are download from the [zip](https://drive.google.com/drive/folders/1qrTJaNxNXHD6w01SO676rCfqAvDCJR7P) file.
+
+Download the data, scripts, configuration file, and models from the [zip](https://drive.google.com/drive/folders/1qrTJaNxNXHD6w01SO676rCfqAvDCJR7P).
 
 ## Steps
-#### 1.Installation
 
-Please refer to the following instructions.
-```
-# create and activate the conda environment
+#### 1. Installation
+
+```bash
+# Create and activate the conda environment
 conda create -n CDefficient_Detector python=3.8 -y
 conda activate CDefficient_Detector
 
-# install related package
-pip install ultralytics
+# Install the required package
+pip install ultralytics==8.3.27
 ```
 
-#### 1. Data format
+#### 2. Data format
 
-Place your dataset inside ./traffic_sign_dataset/ following the structure:
+Place the dataset in `../traffic_sign_dataset/` with the following structure. In each `f1_data_path.yaml` through `f5_data_path.yaml`, set `path` to the absolute path of the corresponding fold directory.
+
+```text
+../traffic_sign_dataset/
+├── f1/
+│   ├── images/
+│   │   ├── train/
+│   │   ├── val/
+│   │   └── test/
+│   └── labels/
+│       ├── train/
+│       ├── val/
+│       └── test/
+├── f2/
+├── f3/
+├── f4/
+└── f5/
 ```
-./traffic_sign_dataset
-├── images
-│   ├── train
-│   │   ├── train_image1.jpg
-│   │   ├── train_image2.jpg
-│   │   ├── ⋮
-│   │   └── train_imagen.jpg
-│   ├── val
-│   │   ├── val_image1.jpg
-│   │   ├── val_image2.jpg
-│   │   ├── ⋮
-│   │   └── val_imagen.jpg
-│   └── test
-│       ├── test_image1.jpg
-│       ├── test_image2.jpg
-│       ├── ⋮
-│       └── test_imagen.jpg
-└── labels
-    ├── train
-    │   ├── train_image1.txt
-    │   ├── train_image2.txt
-    │   ├── ⋮
-    │   └── train_imagen.txt
-    ├── val
-    │   ├── val_image1.txt
-    │   ├── val_image2.txt
-    │   ├── ⋮
-    │   └── val_imagen.txt
-    └── test
-        ├── test_image1.txt
-        ├── test_image2.txt
-        ├── ⋮
-        └── test_imagen.txt
-```
-Each .txt file should follow the format:
-```
+
+Each fold uses the same structure. Each label file has the same stem as its image and contains one line per object:
+
+```text
 <class_id> <x_center> <y_center> <width> <height>
-
 ```
 
-#### 2. Inference 
+#### 3. Inference
 
-To generate the prediction outcome of the CDefficient model in traffic sign data, 
+To generate traffic sign predictions for all five folds, run:
 
+```bash
+python inference.py --stage predict --model Proposed_5fold_model --source "../traffic_sign_dataset" --imgsz 1024 --save_txt=True --project "./inference_result" --name Proposed --fold 5
 ```
-python inference.py --stage predict --model traffic_best.pt --source "../traffic_sign_dataset/images/test" --imgsz 1024 --save_txt=True --project "./inference_result" --name traffic_best
-```
 
-To generate the prediction outcome of the CDefficient model in mitotic data, 
-```
-python inference.py --stage predict --model mitotic_best.pt --source "./Path to mitotic inference data" --imgsz 1024 --save_txt=True --project "./inference_result" --name mitotic_best
-```
-| Argument                                      | Description                                                        |
-| --------------------------------------------- | ------------------------------------------------------------------ |
-| `--stage `                             | Indicates that the model is in inference mode.                     |
-| `--model `                     | Path to the proposed model traffic_best.pt or mitotic_best.pt                            |
-| `--source ` | Directory containing the test images             |
-| `--imgsz `                                | Input feature space of size 1024×1024.                 |
-| `--save_txt`                             | Saves predictions (bounding boxes, classes) in `.txt` format.      |
-| `--project `                | Base directory where results will be saved.                        |
-| `--name `                         | Subdirectory name under the project folder for this run's results. |
+| Argument | Description |
+| --- | --- |
+| `--stage` | Use `predict` for inference. |
+| `--model` | Directory containing the trained weights `f1.pt` through `f5.pt`. |
+| `--source` | Dataset directory containing `f1/` through `f5/`. |
+| `--imgsz` | Inference image size. |
+| `--save_txt` | Save predicted classes and bounding boxes to text files. |
+| `--project` | Output directory. |
+| `--name` | Run name. |
+| `--fold` | Use `5` to run each checkpoint on its corresponding fold's test images. |
 
-
-
-
-After inference, the output directory structure will be:
-
-```
-./inference_result
-└── traffic_best
-    └── labels
-        ├── test_image1.txt
-        ├── test_image1.txt
-        ├── ⋮
-        └── test_imagen.txt
-
-```
-Each line in the output text file corresponds to one detected object, using the following format:
-```
-<class_id> <x_center> <y_center> <width> <height> 
-
-```
-All bounding box coordinates are normalized to the range [0,1]
-
-
+Predictions are saved in `inference_result/Proposed/f1/labels/` through `f5/labels/`. Each line contains one detected object in the label format above, with box coordinates normalized to [0, 1].
 
 ## Training
-#### Training from scratch
 
-Run this code in the terminal to train:
+Run this command to train all five folds from `CDefficient_Detector.pt`:
+
+```bash
+python train.py --model CDefficient_Detector.pt --data f1_data_path.yaml --epochs 500 --imgsz 1024 --batch 4 --device 0 --project trained_model --name CDefficient_Detector --augment=True --SetSamplingGP=True --SetFusion 0.5 --fold 5
 ```
-python train.py --model CDefficient_Detector.pt --data data_path.yaml --epochs 200 --imgsz 1024 --batch 4 --device 0 --project trained_model --name CDefficient_Detector --augment=True --SetSamplingGP=True --SetFusion 0.5
 
-```
+| Argument | Description |
+| --- | --- |
+| `--model` | Initial weights for each fold. |
+| `--data` | Path to `f1_data_path.yaml`. Place all five fold YAMLs in the same directory. |
+| `--epochs` | Number of training epochs per fold. |
+| `--imgsz` | Training image size. |
+| `--batch` | Training batch size. |
+| `--device` | GPU index. |
+| `--project` | Output directory for training logs and weights. |
+| `--name` | Run name. |
+| `--augment` | Enable data augmentation. |
+| `--SetSamplingGP` | Enable Mosaic augmentation. |
+| `--SetFusion` | MixUp probability. |
+| `--fold` | Use `5` to train folds 1 through 5. |
 
-| Argument    | Description                                                              |
-| ----------- | ------------------------------------------------------------------------ |
-| `--model`   | Path to the pretrained weight CDefficient_Detector.pt file (`.pt`).   |
-| `--data`    | YAML file specifying training and validation data paths and class info.  |
-| `--epochs`  | Number of training epochs.                                               |
-| `--imgsz`   | Input feature space of size 1024×1024.    |
-| `--batch`   | Batch size used during training.                                         |
-| `--device`  | GPU index to use (e.g., `0` or `0,1` for multi-GPU).                     |
-| `--project` | Base output directory where all training logs and weights will be saved. |
-| `--name`    | Subfolder name under `project/` for this specific training run.          |
-| `--augment` | Whether to apply general data augmentation.                              |
-| `--SetSamplingGP`  | Apply set sampling and geometrical projection augmentation.             |
-| `--SetFusion`   | Apply setion fusion augmentation with fusion coefficient.                 |
+Each fold saves `best.pt` and `last.pt` under `trained_model/CDefficient_Detector/f<fold>/weights/`.
 
-
-
-#### Training
-
-After training, the output directory structure will be:
-```
-./trained_model
-└── CDefficient_Detector
-    └── weights
-        ├── best.pt
-        └── last.pt
-
-```
+`Proposed_5fold_model/` contains the five trained Proposed models (`f1.pt` through `f5.pt`), ready for inference.
 
 ## Acknowledgements
+
 Research supported by the NVIDIA Academic Grant Program using NVIDIA DRIVE AGX Thor Developer Kit.
 
 ## License
+
 This Python source code is released under a creative commons license, which allows for personal and research use only. For a commercial license please contact Prof Ching-Wei Wang. You can view a license summary here:  
 http://creativecommons.org/licenses/by-nc/4.0/
 
-
 ## Contact
+
 Prof. Ching-Wei Wang  
-  
-cweiwang@mail.ntust.edu.tw; cwwang1979@gmail.com  
-  
-
-
+cweiwang@mail.ntust.edu.tw; cwwang1979@gmail.com
